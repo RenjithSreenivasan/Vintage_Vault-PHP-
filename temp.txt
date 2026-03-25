@@ -1,0 +1,104 @@
+<div class="chatbox">
+    <div id="chat-messages" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc; padding: 10px;"></div>
+    <input type="text" id="chat-input" placeholder="Type your message..." />
+    <button id="chat-send">Send</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  // Replace this with actual logged in user_id and username from your session or auth system
+  const userId = 1; 
+  const username = "John"; 
+
+  function fetchMessages() {
+    $.ajax({
+      url: 'fetch_message.php',
+      method: 'POST',
+      success: function(data) {
+        $('#chat-messages').empty();
+        data.forEach(msg => {
+          $('#chat-messages').append(
+            `<div><b>${msg.username}</b> [${msg.created_at}]: ${msg.message}</div>`
+          );
+        });
+        // Scroll to bottom
+        $('#chat-messages').scrollTop($('#chat-messages')[0].scrollHeight);
+      }
+    });
+  }
+
+  $('#chat-send').click(function() {
+    const message = $('#chat-input').val().trim();
+    if (message === "") return alert("Please type a message");
+
+    $.ajax({
+      url: 'send_message.php',
+      method: 'POST',
+      data: { user_id: userId, message: message },
+      success: function(response) {
+        if(response === "success") {
+          $('#chat-input').val('');
+          fetchMessages();
+        } else {
+          alert("Failed to send message");
+        }
+      }
+    });
+  });
+
+  // Fetch messages every 3 seconds
+  setInterval(fetchMessages, 3000);
+
+  // Initial fetch on page load
+  fetchMessages();
+</script>
+
+
+
+
+ .chatbox {
+    width: 320px;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #2a2a2a;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    font-family: Arial, sans-serif;
+    z-index: 1000;
+}
+
+#chat-messages {
+    height: 200px;
+    overflow-y: auto;
+    background: #222;
+    color: #eee;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    font-family: monospace;
+    font-size: 14px;
+}
+
+#chat-input {
+    width: calc(100% - 80px);
+    padding: 8px;
+    border-radius: 3px;
+    border: none;
+    font-size: 14px;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+#chat-send {
+    width: 70px;
+    padding: 8px;
+    background-color: #f47321;
+    border: none;
+    border-radius: 3px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    vertical-align: middle;
+}
